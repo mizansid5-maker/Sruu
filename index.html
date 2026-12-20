@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#120811" />
+<title>Ek Chhoti Si Sorry ❤️</title>
+<style>
+:root{--pink:#ff4fa3;--rose:#ff86bd;--deep:#120811;--panel:#21101f;--muted:#d7b9cb;--white:#fff7fb;--gold:#ffd6a5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 15% 10%,#4a1237 0,transparent 32%),radial-gradient(circle at 90% 35%,#32102d 0,transparent 30%),var(--deep);color:var(--white);font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;overflow-x:hidden;min-height:100dvh}
+body.lock{overflow:hidden;height:100dvh}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+canvas#bg,canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+canvas#bg{z-index:0}canvas#fx{z-index:60}
+main,nav,footer{position:relative;z-index:2}
+
+/* progress */
+#bar{position:fixed;top:0;left:0;height:3px;width:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#ff4fa3,#ffd6a5);z-index:70}
+
+/* ENVELOPE INTRO */
+#intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#4a1237,#120811 70%);transition:opacity 1s ease,visibility 1s;padding:20px;text-align:center}
+#intro.gone{opacity:0;visibility:hidden}
+.intro-box{display:flex;flex-direction:column;align-items:center;gap:26px}
+.intro-title{font-size:clamp(1.1rem,4vw,1.5rem);color:#ffc3df;letter-spacing:1px;animation:pulse 2s infinite}
+.envelope{position:relative;width:min(78vw,300px);aspect-ratio:3/2;background:#e8a0c1;border-radius:10px;box-shadow:0 25px 70px #ff4fa355;cursor:pointer;border:0;padding:0;animation:bob 2.4s ease-in-out infinite}
+.envelope .paper{position:absolute;left:8%;right:8%;top:8%;height:80%;background:#fff7fb;border-radius:8px;display:grid;place-items:center;font-size:2.4rem;transition:transform .9s .35s cubic-bezier(.2,.9,.2,1);z-index:1}
+.envelope .front{position:absolute;inset:0;z-index:2;border-radius:10px;background:linear-gradient(135deg,transparent 50%,#d77fa7 50%) left/50% 100% no-repeat,linear-gradient(225deg,transparent 50%,#d77fa7 50%) right/50% 100% no-repeat}
+.envelope .flap{position:absolute;left:0;right:0;top:0;height:55%;background:#f0b3cd;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .6s ease;z-index:3}
+.envelope .seal{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);font-size:2rem;z-index:4;transition:opacity .3s}
+.envelope.open{animation:none}
+.envelope.open .flap{transform:rotateX(180deg);z-index:0}
+.envelope.open .seal{opacity:0}
+.envelope.open .paper{transform:translateY(-55%) scale(1.05)}
+.tap-hint{color:#b78da7;font-size:.85rem;letter-spacing:2px;text-transform:uppercase}
+
+/* NAV */
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px clamp(16px,6vw,80px);padding-top:max(18px,env(safe-area-inset-top))}
+.brand{font-weight:900;letter-spacing:.5px;color:var(--rose)}.brand span{color:#fff}
+.nav-heart{border:1px solid #ff86bd55;background:#ff4fa315;color:#ffd4e8;border-radius:99px;padding:10px 16px;min-height:44px;transition:.2s}
+.nav-heart:active{transform:scale(.93)}
+
+/* HERO */
+.hero{min-height:calc(100dvh - 80px);display:grid;place-items:center;text-align:center;padding:25px 20px 70px;position:relative}
+.hero-inner{max-width:850px;position:relative;z-index:2}
+.eyebrow{display:inline-block;border:1px solid #ff86bd55;color:#ffc3df;background:#ff4fa314;padding:8px 15px;border-radius:99px;font-size:.78rem;letter-spacing:1.5px;text-transform:uppercase}
+h1{font-size:clamp(2.8rem,13vw,6.8rem);line-height:1;margin:24px 0 16px;letter-spacing:-3px}
+h1 em{font-style:normal;background:linear-gradient(90deg,#ff4fa3,#ffd6a5,#ff4fa3);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 .w{display:inline-block;opacity:0;transform:translateY(40px) rotate(6deg);animation:pop .8s cubic-bezier(.2,1.4,.4,1) forwards}
+.type{min-height:3.6em;max-width:600px;margin:0 auto;color:var(--muted);font-size:clamp(1rem,3.4vw,1.2rem);line-height:1.8}
+.caret{display:inline-block;width:2px;background:#ff86bd;margin-left:3px;animation:blink 1s infinite;height:1em;vertical-align:-2px}
+.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.btn{border:0;border-radius:999px;padding:14px 24px;min-height:48px;font-weight:800;transition:.25s;box-shadow:0 8px 28px #0005;position:relative;overflow:hidden}
+.btn:hover{transform:translateY(-3px) scale(1.03)}.btn:active{transform:scale(.95)}
+.primary{background:linear-gradient(135deg,#ff4fa3,#ff85bb);color:#250b1c}
+.ghost{background:#ffffff0b;border:1px solid #ff9acb66;color:#fff}
+.scroll{margin-top:40px;color:#b78da7;font-size:.75rem;letter-spacing:1px;animation:bob 1.7s infinite}
+.floating{position:absolute;font-size:clamp(24px,5vw,46px);opacity:.85;animation:float 5s ease-in-out infinite;z-index:1;will-change:transform}
+.f1{left:7%;top:18%}.f2{right:8%;top:26%;animation-delay:1s}.f3{left:12%;bottom:12%;animation-delay:2s}.f4{right:12%;bottom:10%;animation-delay:1.5s}.f5{left:45%;top:6%;animation-delay:.6s}
+
+/* SECTIONS */
+section{padding:64px 18px}
+.wrap{max-width:950px;margin:auto}
+.section-tag{text-align:center;color:var(--pink);letter-spacing:2px;font-size:.74rem;font-weight:900;text-transform:uppercase}
+.section-title{text-align:center;font-size:clamp(1.9rem,6vw,3.2rem);margin:10px 0 28px;letter-spacing:-1px}
+.rv{opacity:0;transform:translateY(34px) scale(.98);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+
+.letter-card{max-width:760px;margin:auto;padding:clamp(22px,5vw,48px);border:1px solid #ff86bd44;border-radius:28px;background:linear-gradient(145deg,#2b1428ef,#1a0c1a);box-shadow:0 25px 80px #0006;position:relative;overflow:hidden}
+.letter-card:before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#ff4fa335,transparent 70%);right:-90px;top:-90px}
+.letter-card p{position:relative;color:#f2dce8;line-height:1.95;font-size:clamp(.98rem,3.2vw,1.06rem)}
+.letter-card .salute{font-size:1.4rem;color:#ff9bc9;font-weight:900}
+.signature{font-family:Georgia,serif;font-style:italic;color:#ff9bc9!important;font-size:1.3rem!important;text-align:right;margin-top:25px}
+
+/* REASON FLIP CARDS */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.flip{perspective:900px;height:210px;border:0;background:none;padding:0;color:inherit;text-align:center}
+.flip-in{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.3,1.2,.4,1);transform-style:preserve-3d}
+.flip.on .flip-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;border:1px solid #ff86bd40;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;gap:8px}
+.face.front{background:#ffffff09}
+.face.back{background:linear-gradient(145deg,#ff4fa333,#2b1428);transform:rotateY(180deg);font-size:.95rem;line-height:1.6;color:#ffe6f1}
+.face h3{margin:0;color:#ffafd2}
+.face .emoji{font-size:3.2rem}
+.face small{color:#b78da7;font-size:.72rem;letter-spacing:1px;text-transform:uppercase}
+
+/* PROMISES */
+.promise{border:1px solid #ff86bd35;background:#ffffff08;border-radius:18px;padding:18px;display:flex;gap:13px;align-items:flex-start;color:#f5dce9;line-height:1.6;transition:.3s}
+.promise:hover{transform:translateY(-4px);background:#ff4fa312}
+.promise b{color:#ff9bc9}.promise span{font-size:1.5rem}
+
+/* SURPRISE CARDS */
+.surprise{max-width:700px;margin:0 auto 26px;text-align:center;border:1px solid #ff86bd44;background:linear-gradient(145deg,#32152c,#1b0d1b);border-radius:28px;padding:30px 20px;box-shadow:0 20px 70px #0005}
+.surprise h3{margin:8px 0}
+.surprise p.sub{color:#d7b9cb;margin:6px 0 18px;line-height:1.6}
+.gift{font-size:4.5rem;display:block;animation:bob 2s infinite;cursor:pointer;background:none;border:0;margin:0 auto}
+.gift.shake{animation:shake .6s}
+.hidden-note{display:none;margin:20px auto 0;max-width:540px;color:#ffe1ef;line-height:1.8;font-size:1.05rem}
+.hidden-note.show{display:block;animation:rise .7s ease both}
+
+/* SCRATCH */
+.scratch{position:relative;width:min(100%,360px);height:170px;margin:0 auto;border-radius:20px;overflow:hidden;border:1px solid #ff86bd55;touch-action:none}
+.scratch .under{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:linear-gradient(135deg,#ff4fa3,#ffa5cf);color:#2a0b1d;font-weight:900;font-size:1.1rem;line-height:1.5}
+.scratch canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+
+/* HUG */
+.hug-btn{font-size:4rem;background:none;border:0;transition:transform .15s;user-select:none}
+.hug-btn:active{transform:scale(.8)}
+.count{font-size:2.4rem;font-weight:900;color:#ff9bc9}
+.meter{height:10px;border-radius:99px;background:#ffffff14;max-width:320px;margin:14px auto 0;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff4fa3,#ffd6a5);transition:width .4s}
+
+/* FINAL */
+.final{text-align:center;padding:70px 18px 110px}
+.final h2{font-size:clamp(2.1rem,8vw,4rem);margin:10px}
+.final p{color:var(--muted);line-height:1.8;max-width:560px;margin:15px auto 20px}
+.choice{position:relative;height:150px;max-width:420px;margin:10px auto 0}
+.choice .yes{position:absolute;left:50%;top:14px;transform:translateX(-50%);transition:font-size .3s,padding .3s}
+.choice .no{position:absolute;right:0;top:80px;transition:left .35s cubic-bezier(.3,1.4,.5,1),top .35s cubic-bezier(.3,1.4,.5,1)}
+.bigmsg{position:fixed;inset:0;z-index:90;display:none;place-items:center;background:#120811f2;padding:22px;text-align:center}
+.bigmsg.show{display:grid;animation:rise .6s ease both}
+.bigmsg div{max-width:480px}
+.bigmsg h2{font-size:clamp(2rem,8vw,3.4rem);margin:12px 0}
+.bigmsg p{color:#f2dce8;line-height:1.8}
+.bigmsg .big{font-size:5rem;animation:bob 1.6s infinite}
+footer{text-align:center;padding:22px;padding-bottom:max(22px,env(safe-area-inset-bottom));color:#a9859d;font-size:.8rem;border-top:1px solid #ffffff10}
+#toast{position:fixed;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translate(-50%,20px);opacity:0;background:#ffb4d5;color:#280d1d;padding:12px 18px;border-radius:99px;font-weight:800;z-index:95;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.trail{position:fixed;z-index:50;pointer-events:none;animation:trail 1s ease-out forwards}
+
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-18px) rotate(8deg)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes pulse{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes pop{to{opacity:1;transform:none}}
+@keyframes shine{to{background-position:200% center}}
+@keyframes blink{50%{opacity:0}}
+@keyframes sweep{0%{left:-60%}60%,100%{left:130%}}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(6deg)}}
+@keyframes trail{to{transform:translateY(-40px) scale(.3);opacity:0}}
+
+@media(max-width:680px){
+ .grid3{grid-template-columns:1fr}.grid3 .flip{height:170px}
+ .grid2{grid-template-columns:1fr}
+ section{padding:50px 16px}
+ .f5{display:none}
+ h1{letter-spacing:-2px}
+ .actions .btn{flex:1 1 100%}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}.rv{opacity:1;transform:none}}
+#music{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(76px,calc(env(safe-area-inset-bottom) + 64px));z-index:80;width:48px;height:48px;border-radius:50%;border:1px solid #ff9acb77;background:#2b1428ee;color:#ffd4e8;font-size:1.3rem;display:grid;place-items:center;box-shadow:0 6px 20px #0006;transition:transform .2s}
+#music:active{transform:scale(.9)}
+#music.on{animation:spin 4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body class="lock">
+<div id="bar"></div>
+<canvas id="bg"></canvas><canvas id="fx"></canvas>
+
+<!-- ENVELOPE INTRO -->
+<div id="intro">
+ <div class="intro-box">
+  <div class="intro-title">Ilma, tumhare liye kuch hai… 💌</div>
+  <button class="envelope" id="env" aria-label="Envelope kholo">
+   <div class="paper">💗</div><div class="front"></div><div class="flap"></div><div class="seal">❤️</div>
+  </button>
+  <div class="tap-hint">tap karke kholo</div>
+ </div>
+</div>
+
+<nav><div class="brand">just<span>for</span>you <span>♡</span></div><button class="nav-heart" id="heartBtn">Send love ♡</button></nav>
+
+<main>
+<header class="hero">
+ <span class="floating f1">💗</span><span class="floating f2">✨</span><span class="floating f3">🧸</span><span class="floating f4">🌷</span><span class="floating f5">🦋</span>
+ <div class="hero-inner">
+  <span class="eyebrow">a little page, a big sorry</span>
+  <h1><span class="w" style="animation-delay:.2s">I'm</span> <span class="w" style="animation-delay:.4s">truly</span><br><em class="w" style="animation-delay:.7s">sorry.</em></h1>
+  <p class="type"><span id="typed"></span><span class="caret"></span></p>
+  <div class="actions"><button class="btn primary" id="readBtn">Read my heart 💌</button><button class="btn ghost" id="hugTop">A little hug 🤗</button></div>
+  <div class="scroll">SCROLL DOWN · KAI SURPRISES HAIN ↓</div>
+ </div>
+</header>
+
+<section id="letter"><div class="wrap"><div class="section-tag rv">from my heart</div><h2 class="section-title rv">Ek baat kehni thi…</h2>
+ <article class="letter-card rv">
+  <p class="salute rv">Meri pyaari Ilma, ❤️</p>
+  <p class="rv">Mujhe pata hai meri ek baat se tumhe takleef hui, aur uske liye main sach mein dil se sorry hoon. Mujhe us pal ruk kar tumhari feelings samajhni chahiye thi. Jo maine kiya, woh nahi karna chahiye tha — chahe meri intention kuch bhi rahi ho.</p>
+  <p class="rv">Main apni galti ko justify nahi karunga, na hi tumse yeh kahunga ki tum turant sab theek kar do. Bas itna chahta hoon ki tum yeh jaano: tumhari feelings mere liye important hain, aur main unhe lightly nahi lena chahta.</p>
+  <p class="rv">Main sirf sorry kehkar baat khatam nahi karna chahta. Main apne actions se behtar banna chahta hoon — zyada samajhdaar, zyada patient, aur tumhari baat ko poori tarah sunne wala.</p>
+  <p class="rv">Agar tumhe thoda waqt chahiye, main uski respect karunga. Jab tum ready ho, main tumhari baat bina beech mein bole, bina safai diye, bas sunna chahta hoon.</p>
+  <p class="signature rv">Tumhari muskurahat ki dua mein…<br>— Mizan 💗</p>
+ </article>
+ <div class="grid3">
+  <button class="flip rv" style="--d:.0s"><div class="flip-in"><div class="face front"><span class="emoji">🐻</span><h3>Sorry Bear</h3><small>tap me</small></div><div class="face back">Iske paas ek tight sa virtual hug hai — sirf agar tum chaho. 🤗</div></div></button>
+  <button class="flip rv" style="--d:.15s"><div class="flip-in"><div class="face front"><span class="emoji">🐰</span><h3>Little Reminder</h3><small>tap me</small></div><div class="face back">Tumhari feelings valid hain. Main unhe samajhne ki koshish karunga. 🌷</div></div></button>
+  <button class="flip rv" style="--d:.3s"><div class="flip-in"><div class="face front"><span class="emoji">🐱</span><h3>Promise Cat</h3><small>tap me</small></div><div class="face back">Words se zyada, ab actions par dhyaan rahega. 🫶</div></div></button>
+ </div>
+</div></section>
+
+<section><div class="wrap"><div class="section-tag rv">not just words</div><h2 class="section-title rv">Mere chhote se promises</h2><div class="grid2">
+ <div class="promise rv" style="--d:0s"><span>🌷</span><div><b>I'll listen first.</b><br>Tumhari baat ko poori attention aur patience se sununga.</div></div>
+ <div class="promise rv" style="--d:.12s"><span>🫶</span><div><b>I'll respect your feelings.</b><br>Gusse ya jaldi mein aisa kuch nahi karunga jo tumhe hurt kare.</div></div>
+ <div class="promise rv" style="--d:.24s"><span>🤍</span><div><b>No pressure, ever.</b><br>Tumhe jitna waqt chahiye, utna waqt milega.</div></div>
+ <div class="promise rv" style="--d:.36s"><span>✨</span><div><b>I'll show it through actions.</b><br>Sirf kehne se nahi, apne behaviour se behtari dikhaunga.</div></div>
+</div></div></section>
+
+<section><div class="wrap"><div class="section-tag rv">surprise #1</div><h2 class="section-title rv">A little gift for you 🎁</h2>
+ <div class="surprise rv">
+  <button class="gift" id="gift" aria-label="Gift kholo">🎁</button>
+  <h3>Gift box ko tap karo…</h3><p class="sub">Jab mann ho. Koi jaldi nahi. 💞</p>
+  <button class="btn primary" id="revealBtn">Open your surprise ✨</button>
+  <div class="hidden-note" id="secret">Tumhe har baar khush rakh paana shayad mere bas mein na ho, lekin tumhe jaan-boojhkar hurt na karna, tumhari baat samajhna aur galti hone par use sudharna — yeh meri zimmedari hai. Tum mere liye bahut special ho, Ilma. I am sorry, meri pyaari. 🥺❤️</div>
+ </div>
+</div></section>
+
+<section><div class="wrap"><div class="section-tag rv">surprise #2</div><h2 class="section-title rv">Scratch karke dekho 🎟️</h2>
+ <div class="surprise rv">
+  <p class="sub">Ungli ya mouse se scratch karo — andar ek chhoti si baat chhupi hai.</p>
+  <div class="scratch" id="scratchBox"><div class="under">Tum meri sabse pyaari<br>dost/zindagi ho, Ilma 💖<br><span style="font-size:.85rem;font-weight:700">Sorry, dil se.</span></div><canvas id="scratch"></canvas></div>
+ </div>
+</div></section>
+
+<section><div class="wrap"><div class="section-tag rv">surprise #3</div><h2 class="section-title rv">Virtual hug meter 🤗</h2>
+ <div class="surprise rv">
+  <p class="sub">Bear ko tap karte raho — hug ka meter bharta hai!</p>
+  <button class="hug-btn" id="hug" aria-label="Hug do">🧸</button>
+  <div class="count" id="cnt">0</div>
+  <div id="hugMsg" style="color:#ffd4e8;min-height:1.6em;margin-top:6px">Pehla hug do…</div>
+  <div class="meter"><i id="meter"></i></div>
+ </div>
+</div></section>
+
+<section><div class="wrap"><div class="section-tag rv">surprise #4</div><h2 class="section-title rv">Meri wishes ⭐</h2>
+ <div class="surprise rv">
+  <p class="sub">Tara tap karo — ek wish milegi.</p>
+  <div id="wishStars" style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:2.4rem"></div>
+  <div id="wish" style="margin-top:18px;min-height:3.2em;color:#ffe1ef;line-height:1.7"></div>
+ </div>
+</div></section>
+
+<section class="final"><div class="section-tag rv">whenever you're ready</div><h2 class="rv">Can I try again? 🥺</h2>
+ <p class="rv">Main tumse turant jawab nahi maang raha. Bas ek mauka chahta hoon ki main apni galti sudhaar sakoon. Tumhari khushi aur sukoon mere liye important hai.</p>
+ <div class="choice rv" id="choice">
+  <button class="btn primary yes" id="yesBtn">Haan 💗</button>
+  <button class="btn ghost no" id="noBtn">Nahi 🙈</button>
+ </div>
+ <div class="actions rv"><button class="btn ghost" id="copyBtn">Copy my sorry note</button></div>
+</section>
+</main>
+<footer>Made with a sincere heart · for Ilma ♡</footer>
+
+<div class="bigmsg" id="big"><div><span class="big">🥹💗</span><h2>Thank you, Ilma</h2><p>Tumne mujhe ek mauka diya — main use sambhal ke rakhunga. Tumhari smile meri sabse badi jeet hai. ❤️</p><button class="btn primary" id="closeBig" style="margin-top:14px">Aww 💞</button></div></div>
+<button id="music" aria-label="Music on/off">🎵</button><audio id="song" loop preload="auto" playsinline></audio>
+<div id="toast">Sending you a little love 💗</div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const toast=$('#toast');let tt;
+function showToast(m){toast.textContent=m;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('show'),2400)}
+
+/* ---------- CANVAS: sprites, background hearts, confetti ---------- */
+const bg=$('#bg'),bx=bg.getContext('2d'),fx=$('#fx'),fc=fx.getContext('2d');
+let W=innerWidth,H=innerHeight,DPR=Math.min(devicePixelRatio||1,1.5),dots=[],parts=[],running=false;
+const EM=['💗','💕','💖','✨','🌸','🎀','🦋'],COL=['#ff4fa3','#ff86bd','#ffd6a5','#fff7fb','#c77dff','#ffb4d5'];
+const sprites={};
+function sprite(e,s){s=Math.max(12,Math.round(s/6)*6);const k=e+s;if(sprites[k])return sprites[k];
+ const p=Math.ceil(s*1.4),c=document.createElement('canvas');c.width=c.height=p;const x=c.getContext('2d');
+ x.font=s+'px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,p/2,p/2);return sprites[k]={c,p}}
+function size(c){c.width=Math.round(innerWidth*DPR);c.height=Math.round(innerHeight*DPR)}
+function mk(r){const e=['💗','♡','✦','🌸','💕'][Math.floor(Math.random()*5)];
+ return{x:Math.random()*W,y:r?Math.random()*H:H+30,v:.25+Math.random()*.5,w:Math.random()*6,a:.12+Math.random()*.25,sp:sprite(e,12+Math.random()*16)}}
+function resize(){W=innerWidth;H=innerHeight;size(bg);size(fx);const n=Math.round(Math.min(16,W/40));dots=Array.from({length:n},()=>mk(true))}
+let lastF=0;
+function drawBg(t){
+ if(!reduce)requestAnimationFrame(drawBg);
+ if(t-lastF<33)return;lastF=t;
+ bx.setTransform(DPR,0,0,DPR,0,0);bx.clearRect(0,0,W,H);
+ for(const d of dots){d.y-=d.v;d.w+=.012;d.x+=Math.sin(d.w)*.35;if(d.y<-40)Object.assign(d,mk(false));
+  bx.globalAlpha=d.a;bx.drawImage(d.sp.c,d.x,d.y,d.sp.p,d.sp.p)}
+ bx.globalAlpha=1}
+function kick(){if(!running){running=true;requestAnimationFrame(loopFx)}}
+function burst(x,y,n=40,power=1){
+ if(x==null){x=W/2;y=H*.55}
+ n=Math.min(n,Math.max(0,200-parts.length));
+ for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=(2+Math.random()*7)*power,em=Math.random()<.5,s=10+Math.random()*14;
+  parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-3,g:.14,life:1,d:.012+Math.random()*.01,
+   sp:em?sprite(EM[Math.floor(Math.random()*EM.length)],s*1.2):null,c:COL[Math.floor(Math.random()*COL.length)],s,r:Math.random()*6,vr:(Math.random()-.5)*.3})}
+ kick()}
+function loopFx(){
+ fc.setTransform(DPR,0,0,DPR,0,0);fc.clearRect(0,0,W,H);
+ parts=parts.filter(p=>p.life>0&&p.y<H+40);
+ for(const p of parts){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.r+=p.vr;p.life-=p.d;
+  fc.globalAlpha=Math.max(p.life,0);
+  if(p.sp)fc.drawImage(p.sp.c,p.x,p.y,p.sp.p,p.sp.p);
+  else{fc.save();fc.translate(p.x,p.y);fc.rotate(p.r);fc.fillStyle=p.c;fc.fillRect(-p.s/4,-p.s/2,p.s/2,p.s);fc.restore()}}
+ fc.globalAlpha=1;
+ if(parts.length)requestAnimationFrame(loopFx);else{running=false;fc.clearRect(0,0,W,H)}}
+function rain(){
+ for(let i=0;i<18;i++)setTimeout(()=>{if(parts.length>220)return;parts.push({x:Math.random()*W,y:-20,vx:(Math.random()-.5)*1.2,vy:1+Math.random()*2,g:.02,life:1,d:.004,sp:sprite(EM[Math.floor(Math.random()*EM.length)],18+Math.random()*18),s:14,r:0,vr:0});kick()},i*120)}
+function fireworks(){for(let i=0;i<5;i++)setTimeout(()=>burst(W*(.15+Math.random()*.7),H*(.2+Math.random()*.35),32,1.1),i*400)}
+function love(){burst(W/2,H*.6,28);showToast('A warm virtual hug, just for you 🤗')}
+let rzT;addEventListener('resize',()=>{if(innerWidth===W&&Math.abs(innerHeight-H)<200)return;clearTimeout(rzT);rzT=setTimeout(resize,200)});
+resize();requestAnimationFrame(drawBg);
+
+/* ---------- Cursor trail + tap hearts ---------- */
+let lastT=0;
+document.addEventListener('pointermove',e=>{
+ if(e.pointerType==='mouse'&&!reduce&&Date.now()-lastT>120){lastT=Date.now();const t=document.createElement('span');t.className='trail';t.textContent='♡';t.style.cssText='left:'+e.clientX+'px;top:'+e.clientY+'px;color:#ff86bd;font-size:'+(12+Math.random()*10)+'px';document.body.appendChild(t);setTimeout(()=>t.remove(),1000)}});
+document.addEventListener('pointerdown',e=>{if(e.target.closest('button,canvas'))return;burst(e.clientX,e.clientY,8,.5)});
+
+/* ---------- Progress bar ---------- */
+let tick=false;const bar=$('#bar');
+addEventListener('scroll',()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{const h=document.documentElement;bar.style.transform='scaleX('+(scrollY/(h.scrollHeight-h.clientHeight)||0)+')';tick=false})},{passive:true});
+
+/* ---------- Intro envelope ---------- */
+let started=false;
+function startTyping(){if(started)return;started=true;typeLoop()}
+$('#env').onclick=function(){
+ this.classList.add('open');burst(W/2,H/2,40);startMusic();
+ setTimeout(()=>{$('#intro').classList.add('gone');setTimeout(()=>{$('#intro').style.display='none'},1100);document.body.classList.remove('lock');startTyping();fireworks()},1500)};
+
+/* ---------- Typewriter ---------- */
+const lines=['Kabhi-kabhi ek chhoti si galti dil ko bahut kuch samjha deti hai. ❤️','Yeh page bas tumhare liye hai, Ilma.','Bina kisi pressure ke, dil se kahi hui kuch baatein. 💌'];
+let li=0,ci=0,del=false;
+function typeLoop(){
+ const el=$('#typed'),t=lines[li];
+ if(reduce){el.textContent=lines[0];return}
+ if(!del){ci++;el.textContent=t.slice(0,ci);if(ci===t.length){del=true;return setTimeout(typeLoop,2200)}}
+ else{ci-=2;el.textContent=t.slice(0,Math.max(ci,0));if(ci<=0){del=false;ci=0;li=(li+1)%lines.length}}
+ setTimeout(typeLoop,del?30:50)}
+if(reduce){document.body.classList.remove('lock');$('#intro').classList.add('gone');startTyping()}
+
+/* ---------- Scroll reveal ---------- */
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15}):null;
+$$('.rv').forEach(el=>io?io.observe(el):el.classList.add('in'));
+
+/* ---------- Buttons ---------- */
+$('#heartBtn').onclick=love;$('#hugTop').onclick=love;
+$('#readBtn').onclick=()=>$('#letter').scrollIntoView({behavior:'smooth'});
+$$('.flip').forEach(f=>f.onclick=()=>{f.classList.toggle('on');if(f.classList.contains('on'))burst(f.getBoundingClientRect().left+f.offsetWidth/2,f.getBoundingClientRect().top+60,14,.6)});
+
+/* Gift */
+const sec=$('#secret'),rb=$('#revealBtn'),gift=$('#gift');
+function toggleGift(){gift.classList.remove('shake');void gift.offsetWidth;gift.classList.add('shake');
+ setTimeout(()=>{sec.classList.toggle('show');const on=sec.classList.contains('show');rb.textContent=on?'Close the little note 💌':'Open your surprise ✨';gift.textContent=on?'🎉':'🎁';const r=gift.getBoundingClientRect();burst(r.left+r.width/2,r.top+30,on?60:20)},450)}
+gift.onclick=toggleGift;rb.onclick=toggleGift;
+
+/* ---------- Scratch card ---------- */
+(function(){
+ const box=$('#scratchBox'),cv=$('#scratch'),c=cv.getContext('2d'),CX=18,CY=9,cells=new Uint8Array(CX*CY);
+ let done=false,drawing=false,cw=0,marked=0,rect=null;
+ function setup(){const w=box.clientWidth,h=box.clientHeight;if(done||w===cw)return;cw=w;
+  const d=Math.min(devicePixelRatio||1,2);cv.width=w*d;cv.height=h*d;c.setTransform(d,0,0,d,0,0);
+  const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#c9a0dc');g.addColorStop(.5,'#f4d6ff');g.addColorStop(1,'#a97bc0');
+  c.globalCompositeOperation='source-over';c.fillStyle=g;c.fillRect(0,0,w,h);
+  c.fillStyle='#5b2a73';c.font='700 18px system-ui';c.textAlign='center';c.fillText('✨ Yahan scratch karo ✨',w/2,h/2+6);cells.fill(0);marked=0}
+ function pos(e){const kx=box.clientWidth/rect.width,ky=box.clientHeight/rect.height;return{x:(e.clientX-rect.left)*kx,y:(e.clientY-rect.top)*ky}}
+ function mark(x,y){const cx=Math.floor(x/box.clientWidth*CX),cy=Math.floor(y/box.clientHeight*CY);
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const a=cx+i,b=cy+j;if(a<0||b<0||a>=CX||b>=CY)continue;const k=b*CX+a;if(!cells[k]){cells[k]=1;marked++}}}
+ function scratch(e){if(!drawing||done)return;const p=pos(e);c.globalCompositeOperation='destination-out';c.beginPath();c.arc(p.x,p.y,22,0,7);c.fill();mark(p.x,p.y);
+  if(marked>CX*CY*.55){done=true;cv.style.transition='opacity .8s';cv.style.opacity=0;cv.style.pointerEvents='none';const r=box.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,50);showToast('Mil gaya! 💖')}}
+ cv.addEventListener('pointerdown',e=>{rect=cv.getBoundingClientRect();drawing=true;cv.setPointerCapture(e.pointerId);scratch(e)});
+ cv.addEventListener('pointermove',scratch);
+ cv.addEventListener('pointerup',()=>drawing=false);cv.addEventListener('pointercancel',()=>drawing=false);
+ setup();let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(setup,250)});
+})();
+
+/* ---------- Hug meter ---------- */
+(function(){let n=0;const msgs=[[1,'Pehla hug mila 🥺'],[5,'Aww, aur do na! 🤗'],[10,'Itna pyaar? Main pighal gaya 🫠'],[20,'Tight wala hug unlocked! 🧸💞'],[35,'Ab toh tum meri favourite ho 😭❤️'],[50,'MAX HUG! Sorry, meri jaan 💗']];
+ $('#hug').onclick=function(e){n++;$('#cnt').textContent=n;$('#meter').style.width=Math.min(n*2,100)+'%';
+  const r=this.getBoundingClientRect();burst(r.left+r.width/2,r.top+20,6+Math.min(n,14),.6);
+  const m=[...msgs].reverse().find(x=>n>=x[0]);if(m)$('#hugMsg').textContent=m[1];
+  if(n%10===0)burst(W/2,H/2,60);if(n===50)fireworks();
+  this.style.transform='scale(1.25) rotate('+(n%2?8:-8)+'deg)';setTimeout(()=>this.style.transform='',140)}})();
+
+/* ---------- Wishes ---------- */
+(function(){const wishes=['Main chahta hoon tum hamesha muskurati raho. 😊','Tumhari har baat ab pehle se zyada dhyaan se sununga. 👂','Agle jhagde se pehle main ek deep breath lunga. 🌬️','Tumhe chai/coffee pe le jaunga — bas tumhari marzi se. ☕','Tumhari khushi meri list mein sabse upar hai. ⭐','Jab tum ready ho, hum phir se hans ke baat karenge. 💬','Main aur behtar insaan banunga — tumhare liye bhi, apne liye bhi. 🌱'];
+ const box=$('#wishStars');wishes.slice(0,5).forEach((w,i)=>{const b=document.createElement('button');b.textContent='⭐';b.style.cssText='background:none;border:0;font-size:inherit;transition:.3s;filter:drop-shadow(0 0 8px #ffd6a5)';b.setAttribute('aria-label','Wish '+(i+1));
+  b.onclick=()=>{$('#wish').textContent=w;b.textContent='🌟';b.style.transform='scale(1.35) rotate(25deg)';const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,22)};box.appendChild(b)})})();
+
+/* ---------- Runaway "No" button ---------- */
+(function(){const ch=$('#choice'),no=$('#noBtn'),yes=$('#yesBtn');let tries=0;
+ const txt=['Nahi 🙈','Pakka? 🥺','Sochlo na 💔','Please 🥹','Ek aur mauka? 🌷','Ruko na! 😭','Main ro dunga 😢','Chalo haan bol do 💗'];
+ function run(e){e&&e.preventDefault();tries++;no.textContent=txt[Math.min(tries,txt.length-1)];
+  const cw=ch.clientWidth,chh=ch.clientHeight,bw=no.offsetWidth,bh=no.offsetHeight;
+  no.style.right='auto';no.style.left=Math.max(0,Math.random()*(cw-bw))+'px';no.style.top=Math.max(60,Math.random()*(chh-bh))+'px';
+  yes.style.fontSize=Math.min(1+tries*.12,1.7)+'rem';yes.style.padding=(14+tries*2)+'px '+(24+tries*4)+'px'}
+ no.addEventListener('pointerenter',run);no.addEventListener('touchstart',run,{passive:false});no.addEventListener('click',run);
+ yes.onclick=function(){fireworks();rain();$('#big').classList.add('show')}})();
+$('#closeBig').onclick=()=>{$('#big').classList.remove('show');rain()};
+
+/* ---------- Music ---------- */
+// Apna gana yahan lagao: song.mp3 file isi folder mein rakho, ya direct mp3 link daalo
+const SONG_SRC='song.mp3';
+const audio=$('#song'),mbtn=$('#music');let mode='off',ac=null,synthT=null,wasOn=false;
+function synthStart(){
+ try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){return false}
+ const notes=[392,494,587,659,587,494,440,523,659,784,659,523,440,392,494,587];let i=0;
+ function play(){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=notes[i++%notes.length];
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.05);g.gain.exponentialRampToValueAtTime(.0008,t+1);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+1.05)}
+ play();synthT=setInterval(play,430);return true}
+function synthStop(){clearInterval(synthT);synthT=null}
+async function startMusic(){
+ if(mode!=='off')return;
+ try{audio.src=SONG_SRC;audio.volume=.8;await audio.play();mode='file'}
+ catch(e){mode=synthStart()?'synth':'off'}
+ mbtn.classList.toggle('on',mode!=='off');mbtn.textContent=mode!=='off'?'🎵':'🔇'}
+function stopMusic(){audio.pause();synthStop();mode='off';mbtn.classList.remove('on');mbtn.textContent='🔇'}
+mbtn.onclick=()=>{mode==='off'?startMusic():stopMusic()};
+audio.addEventListener('error',()=>{if(mode==='file'){audio.pause();mode='synth';synthStart()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){wasOn=mode!=='off';if(mode==='file')audio.pause();if(mode==='synth')synthStop()}
+ else if(wasOn){if(mode==='file')audio.play().catch(()=>{});if(mode==='synth'&&ac)synthStart()}});
+
+/* ---------- Copy note ---------- */
+const note='Meri pyaari Ilma, mujhe apni galti ka ehsaas hai. Mujhe tumhari feelings samajhni chahiye thi. Main koi safai nahi dena chahta, bas dil se sorry kehna chahta hoon. Tumhe jitna waqt chahiye, main respect karunga. Jab tum ready ho, main tumhari baat poore dil se sununga. — Mizan ❤️';
+$('#copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(note);showToast('Sorry note copied 💌')}catch(e){showToast('Copy is browser mein available nahi')}};
+})();
+</script>
+</body>
+</html>
